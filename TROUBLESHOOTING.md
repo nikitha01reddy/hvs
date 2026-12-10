@@ -17,6 +17,8 @@
 |---|---|
 | `i2cdetect` misses 0x68/0x40/0x33 | I2C enabled? (`dtparam=i2c_arm=on`, reboot); wiring/addresses; MLX90640 needs the 400 kHz baudrate line; long runs need the P82B96 extenders. |
 | MLX90640 "frame error" spam | Occasional page errors are normal; constant → lower refresh to 2 Hz, shorten/shield the I2C run, check 3.3 V supply. |
+| MLX90640 shows `-40.0 °C` min or black pixel | Factory dead pixels read `-273.15 °C`; `mlx90640_node` interpolates out-of-range pixels (`< -40` or `> 300 °C`) from neighbors so `t_min`/`t_mean` stay accurate. |
+| Blinka asks to install `gpiod` on Ubuntu 24.04 | Install `gpiod>=2.2.2,<3` with `--user --break-system-packages` (included in `requirements.txt`). |
 | IMU yaw spins while still | Run `imu_calibrate` (robot still!), point `calibration_file` at the output. |
 | No `/scan` | LiDAR motor spinning? Power via adapter; `serial_port:=/dev/hvs_lidar`; permissions (dialout; replug after udev install). |
 | `/scan` rate < 3 Hz → lidar_unhealthy | USB bandwidth (move off the hub), undervoltage (check `vcgencmd get_throttled`). |

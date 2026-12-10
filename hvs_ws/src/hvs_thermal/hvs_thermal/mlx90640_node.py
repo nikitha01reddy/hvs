@@ -37,6 +37,28 @@ from hvs_interfaces.msg import ThermalStats
 ROWS, COLS = 24, 32
 
 
+def repair_dead_pixels(frame: np.ndarray,
+                       t_min_valid: float = -40.0,
+                       t_max_valid: float = 300.0) -> np.ndarray:
+    """Replace out-of-range or non-finite pixels using valid neighbor averages.
+
+    MLX90640 units can report ~-273.15 C (0 K) on permanent dead pixels. Clipping
+    directly to -40 C would corrupt t_min, t_mean, and relative anomaly flags.
+    """
+    valid = np.isfinite(frame) & (frame >= t_min_valid) & (frame <= t_max_valid)
+    if valid.all():
+        return frame
+    out = frame.copy()
+    rows, cols = frame.shape
+    fallback = float(np.median(frame[valid])) if valid.any() else 25.0
+    for r, c in zip(*np.where(~valid)):
+        r0, r1 = max(0, r - 1), min(rows, r + 2)
+        c0, c1 = max(0, c - 1), min(cols, c + 2)
+        nbr_vals = frame[r0:r1, c0:c1][valid[r0:r1, c0:c1]]
+        out[r, c] = float(nbr_vals.mean()) if nbr_vals.size else fallback
+    return np.clip(out, t_min_valid, t_max_valid)
+
+
 class Mlx90640Node(Node):
     def __init__(self) -> None:
         super().__init__("mlx90640_node")
@@ -72,7 +94,8 @@ class Mlx90640Node(Node):
             import adafruit_mlx90640
             import board
             import busio
-            i2c = busio.I2C(board.SCL, board.SDA, frequency=800_000)
+            # Linux I2C ignores Python bus frequency and uses dtparam=i2c_arm_baudrate.
+            i2c = busio.I2C(board.SCL, board.SDA)
             self.dev = adafruit_mlx90640.MLX90640(i2c)
             rate_map = {2.0: adafruit_mlx90640.RefreshRate.REFRESH_2_HZ,
                         4.0: adafruit_mlx90640.RefreshRate.REFRESH_4_HZ,
@@ -107,8 +130,7 @@ class Mlx90640Node(Node):
 
         gain = float(self.get_parameter("emissivity_gain").value)
         frame = np.asarray(self._buf, dtype=np.float32).reshape(ROWS, COLS) * gain
-        # kill broken-pixel spikes outside the sensor's plausible range
-        frame = np.clip(frame, -40.0, 300.0)
+        frame = repair_dead_pixels(frame)
         self.latest_frame = frame
         stamp = self.get_clock().now().to_msg()
         frame_id = self.get_parameter("frame_id").value
@@ -183,7 +205,9 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        # ROS 2 Jazzy shuts down the context on SIGINT automatically.
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

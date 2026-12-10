@@ -165,7 +165,9 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        # ROS 2 Jazzy shuts down the context on SIGINT automatically.
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":
