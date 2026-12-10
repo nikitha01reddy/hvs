@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<!-- HVS-Bot kinematic description: real sensor mounting frames for TF.
+     This URDF exists for robot_state_publisher (TF tree) on the physical
+     robot, not for simulation. MEASURE AND UPDATE the xyz offsets below
+     after final assembly (docs/HARDWARE_SETUP.md §Frames); SLAM, Nav2 and
+     the EKF all consume these transforms.
+     Frame convention: x forward, y left, z up (REP-103). -->
+<robot name="hvs_bot">
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <geometry><box size="0.50 0.42 0.15"/></geometry>
+      <origin xyz="0 0 0.075"/>
+    </visual>
+    <inertial>
+      <mass value="18.0"/>
+      <inertia ixx="0.4" iyy="0.5" izz="0.6" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.050"/> <!-- 100 mm wheel radius: base_link at axle height -->
+  </joint>
+
+  <!-- RPLidar A1M8 on the mount riser (BOM 54). rplidar_ros publishes in
+       this frame; the A1 scans counter-clockwise with x out of the motor
+       side — verify orientation with docs/VALIDATION.md test L1. -->
+  <link name="laser"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser"/>
+    <origin xyz="0.0 0.0 0.28" rpy="0 0 0"/>
+  </joint>
+
+  <!-- MPU6050 inside the IP65 enclosure -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.05 0.0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  <!-- pan-tilt camera head: pan/tilt handled by the servo node; this frame
+       is the bracket base (camera optical offsets handled in software) -->
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.22 0.0 0.33" rpy="0 0.45 0"/>
+  </joint>
+
+  <!-- MLX90640 behind the HDPE IR dome (BOM 52), co-mounted with the camera -->
+  <link name="thermal_link"/>
+  <joint name="thermal_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="thermal_link"/>
+    <origin xyz="0.22 0.04 0.33" rpy="0 0.45 0"/>
+  </joint>
+
+  <!-- waterproof ultrasonic sensors: forward-left, forward-centre, forward-right -->
+  <link name="ultrasonic_left_link"/>
+  <joint name="ultrasonic_left_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ultrasonic_left_link"/>
+    <origin xyz="0.24 0.15 0.08" rpy="0 0 0.35"/>
+  </joint>
+  <link name="ultrasonic_centre_link"/>
+  <joint name="ultrasonic_centre_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ultrasonic_centre_link"/>
+    <origin xyz="0.26 0.0 0.08" rpy="0 0 0"/>
+  </joint>
+  <link name="ultrasonic_right_link"/>
+  <joint name="ultrasonic_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ultrasonic_right_link"/>
+    <origin xyz="0.24 -0.15 0.08" rpy="0 0 -0.35"/>
+  </joint>
+
+  <!-- spray nozzle (hooded, BOM 44): reference frame for the spray zone -->
+  <link name="spray_nozzle_link"/>
+  <joint name="spray_nozzle_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="spray_nozzle_link"/>
+    <origin xyz="0.30 0.0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- wheels (fixed joints: odometry comes from encoders, not joint states) -->
+  <link name="wheel_fl_link"/>
+  <joint name="wheel_fl_joint" type="fixed">
+    <parent link="base_link"/><child link="wheel_fl_link"/>
+    <origin xyz="0.17 0.21 0" rpy="-1.5708 0 0"/>
+  </joint>
+  <link name="wheel_fr_link"/>
+  <joint name="wheel_fr_joint" type="fixed">
+    <parent link="base_link"/><child link="wheel_fr_link"/>
+    <origin xyz="0.17 -0.21 0" rpy="-1.5708 0 0"/>
+  </joint>
+  <link name="wheel_rl_link"/>
+  <joint name="wheel_rl_joint" type="fixed">
+    <parent link="base_link"/><child link="wheel_rl_link"/>
+    <origin xyz="-0.17 0.21 0" rpy="-1.5708 0 0"/>
+  </joint>
+  <link name="wheel_rr_link"/>
+  <joint name="wheel_rr_joint" type="fixed">
+    <parent link="base_link"/><child link="wheel_rr_link"/>
+    <origin xyz="-0.17 -0.21 0" rpy="-1.5708 0 0"/>
+  </joint>
+</robot>

@@ -1,0 +1,15 @@
+std_msgs/Header header
+uint8 STATE_BOOT=0
+uint8 STATE_STANDBY=1
+uint8 STATE_MANUAL=2
+uint8 STATE_AUTONOMOUS=3
+uint8 STATE_INSPECTING=4
+uint8 STATE_VEGETATION=5
+uint8 STATE_RETURN_HOME=6
+uint8 STATE_COMPLETE=7
+uint8 STATE_FAULT=8
+uint8 state
+string state_name
+uint32 current_waypoint
+uint32 total_waypoints
+string message

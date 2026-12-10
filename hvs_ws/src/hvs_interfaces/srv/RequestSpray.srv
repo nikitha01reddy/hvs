@@ -1,0 +1,7 @@
+uint32 target_id
+float32 target_x              # base_link metres
+float32 target_y
+uint16 duration_ms
+---
+bool granted
+string message

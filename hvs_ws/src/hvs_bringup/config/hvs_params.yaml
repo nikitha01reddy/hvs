@@ -1,0 +1,182 @@
+# =====================================================================
+# HVS-Bot central node parameters.
+# Values marked CALIBRATE must be measured on the physical robot
+# (docs/HARDWARE_SETUP.md + docs/VALIDATION.md) before autonomous use.
+# =====================================================================
+
+base_bridge:
+  ros__parameters:
+    port: /dev/hvs_arduino          # udev alias (scripts/install_udev_rules.sh)
+    fallback_port: /dev/ttyACM0
+    baud: 115200
+    tx_rate_hz: 25.0
+    cmd_timeout_s: 0.4
+    wheel_radius_m: 0.050           # 100 mm EasyMech wheels
+    track_width_m: 0.42             # CALIBRATE: measured wheel-centre spacing
+    ticks_per_rev: 356.3            # PG36M555-50.9K: 7 PPR * 50.9:1 (CALIBRATE)
+    max_wheel_speed_mps: 0.50       # 96 RPM at 50 mm radius (~0.503 m/s)
+    pid_kp: 0.60                    # tuned on hardware per docs/VALIDATION.md M2
+    pid_ki: 2.50
+    pid_kd: 0.0
+    accel_limit_tps2: 1500.0
+    battery_low_v: 12.0             # 12.8 V LiFePO4
+    ultrasonic_fov_rad: 0.5
+    ultrasonic_max_m: 4.5
+
+odometry_node:
+  ros__parameters:
+    wheel_radius_m: 0.050
+    track_width_m: 0.42             # keep equal to base_bridge
+    ticks_per_rev: 356.3            # keep equal to base_bridge
+    publish_tf: false               # EKF owns odom->base_link
+
+cmd_mux:
+  ros__parameters:
+    rate_hz: 20.0
+    max_linear_mps: 0.45
+    max_angular_radps: 1.2
+    slow_scale: 0.3
+    source_timeout_s: 0.6
+    safety_timeout_s: 1.0
+
+mpu6050_node:
+  ros__parameters:
+    i2c_bus: 1
+    i2c_address: 0x68
+    rate_hz: 100.0
+    frame_id: imu_link
+    calibration_file: /home/pi/hvs_config/imu_calibration.yaml
+    complementary_alpha: 0.98
+    tilt_warn_deg: 20.0
+
+scan_health:
+  ros__parameters:
+    scan_topic: scan
+    min_rate_hz: 3.0
+    min_valid_fraction: 0.15
+
+obstacle_monitor:
+  ros__parameters:
+    stop_range_m: 0.35
+    slow_range_m: 0.80
+    front_half_angle_deg: 50.0
+    rear_half_angle_deg: 50.0
+    scan_forward_offset_rad: 0.0    # CALIBRATE: LiDAR yaw vs base_link
+    use_ultrasonic: true
+    rate_hz: 10.0
+
+camera_node:
+  ros__parameters:
+    device: /dev/video0
+    width: 640
+    height: 480
+    fps: 10.0
+    frame_id: camera_link
+    jpeg_quality: 80
+    publish_raw: true
+    camera_info_file: ""
+
+pan_tilt_node:
+  ros__parameters:
+    i2c_bus: 1
+    i2c_address: 0x40
+    pan_channel: 0
+    tilt_channel: 1
+    pan_limits_deg: [-90.0, 90.0]
+    tilt_limits_deg: [-30.0, 60.0]
+    centre_pulse_us: 1500.0
+    us_per_deg: 10.0                # CALIBRATE per servo
+    slew_deg_per_s: 90.0
+    rate_hz: 50.0
+
+inspection_recorder:
+  ros__parameters:
+    data_dir: /home/pi/HVS-Bot/inspection_data
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_link
+    max_age_s: 3.0
+
+mlx90640_node:
+  ros__parameters:
+    i2c_bus: 1
+    refresh_hz: 4.0
+    frame_id: thermal_link
+    absolute_threshold_c: 70.0      # site-specific: set with the maintenance team
+    delta_above_mean_c: 25.0
+    emissivity_gain: 1.0            # CALIBRATE behind the HDPE dome
+    image_scale: 10
+    palette_min_c: 10.0
+    palette_max_c: 90.0
+
+vegetation_detector:
+  ros__parameters:
+    rate_hz: 2.0
+    min_confidence: 0.35
+    publish_debug_image: true
+    exg_threshold: 20
+    min_area_px: 400.0
+    fx: 500.0                       # CALIBRATE: camera intrinsics
+    fy: 500.0
+    cx: 320.0
+    cy: 240.0
+    camera_height_m: 0.35           # CALIBRATE: lens height
+    camera_pitch_rad: 0.45          # CALIBRATE: camera downward tilt
+    camera_forward_m: 0.20
+    max_range_m: 3.0
+    spray_zone_x_min: 0.30          # keep equal to safety_manager zone
+    spray_zone_x_max: 0.70
+    spray_zone_y_min: -0.20
+    spray_zone_y_max: 0.20
+
+spray_controller:
+  ros__parameters:
+    operator_authorization: false   # set true via LoRa VEG_AUTH or ros2 param
+    min_confidence: 0.5
+    confirm_frames: 3
+    spray_duration_ms: 1500
+    cooldown_s: 5.0
+    max_sprays_per_mission: 20
+    stationary_speed_mps: 0.02
+
+safety_manager:
+  ros__parameters:
+    rate_hz: 10.0
+    telemetry_timeout_s: 0.5
+    sensor_timeout_s: 2.0
+    battery_critical_v: 11.5        # LiFePO4 12.8 V pack
+    comm_loss_policy: return_home   # stop | return_home | continue
+    require_lidar_in_auto: true
+    stationary_tps: 10.0
+    spray_zone_x_min: 0.30
+    spray_zone_x_max: 0.70
+    spray_zone_y_min: -0.20
+    spray_zone_y_max: 0.20
+    spray_max_duration_ms: 5000
+
+lora_node:
+  ros__parameters:
+    port: /dev/hvs_lora             # udev alias for the USB-TTL to E32
+    fallback_port: /dev/ttyUSB0
+    baud: 9600
+    telemetry_rate_hz: 2.0
+    link_timeout_s: 5.0
+
+mission_manager:
+  ros__parameters:
+    status_rate_hz: 2.0
+    boot_timeout_s: 60.0
+    inspect_settle_s: 1.5
+    veg_dwell_s: 10.0
+    inspection_data_dir: /home/pi/HVS-Bot/inspection_data
+    reports_dir: /home/pi/HVS-Bot/reports
+    skip_capture_prefix: transit
+
+waypoint_mission:
+  ros__parameters:
+    waypoint_file: /home/pi/HVS-Bot/config/waypoints.yaml
+    map_frame: map
+    base_frame: base_link
+    goal_timeout_s: 240.0
+    wait_for_advance: true          # mission manager drives advancement
+    pause_at_waypoint_s: 2.0

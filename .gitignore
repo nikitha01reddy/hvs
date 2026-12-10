@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+hvs_ws/build/
+hvs_ws/install/
+hvs_ws/log/
+logs/*
+!logs/.gitkeep
+inspection_data/session_*
+reports/mission_*
+maps/*
+!maps/.gitkeep

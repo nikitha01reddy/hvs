@@ -1,0 +1,6 @@
+string waypoint_file          # empty = use configured default
+bool enable_inspection
+bool enable_vegetation
+---
+bool accepted
+string message

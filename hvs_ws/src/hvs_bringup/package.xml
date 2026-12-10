@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hvs_bringup</name>
+  <version>1.0.0</version>
+  <description>Top-level launch files and system configuration for the HVS-Bot.</description>
+  <maintainer email="hvsbot@accommos.dev">HVS-Bot Team</maintainer>
+  <license>MIT</license>
+  <exec_depend>hvs_motor_driver</exec_depend>
+  <exec_depend>hvs_control</exec_depend>
+  <exec_depend>hvs_imu</exec_depend>
+  <exec_depend>hvs_lidar</exec_depend>
+  <exec_depend>hvs_sensor_fusion</exec_depend>
+  <exec_depend>hvs_slam</exec_depend>
+  <exec_depend>hvs_navigation</exec_depend>
+  <exec_depend>hvs_inspection</exec_depend>
+  <exec_depend>hvs_thermal</exec_depend>
+  <exec_depend>hvs_vegetation</exec_depend>
+  <exec_depend>hvs_communication</exec_depend>
+  <exec_depend>hvs_safety</exec_depend>
+  <exec_depend>hvs_mission</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

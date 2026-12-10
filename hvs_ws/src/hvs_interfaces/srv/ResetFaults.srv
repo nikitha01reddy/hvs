@@ -1,0 +1,4 @@
+bool operator_confirmed       # must be true: manual reset requirement
+---
+bool success
+string message

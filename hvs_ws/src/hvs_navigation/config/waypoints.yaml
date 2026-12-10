@@ -1,0 +1,14 @@
+# HVS-Bot inspection waypoints — EDIT FOR YOUR SUBSTATION MAP.
+# Coordinates are in the `map` frame of the saved SLAM map (metres, radians).
+# Pick points in RViz: `ros2 topic echo /clicked_point` while using the
+# "Publish Point" tool, or read poses from `ros2 run tf2_ros tf2_echo map base_link`
+# while manually driving the robot to each inspection bay.
+#
+# The mission manager captures an RGB + thermal inspection record at each
+# waypoint whose name does NOT start with "transit".
+waypoints:
+  - {name: transformer_bay_1, x: 2.0,  y: 0.0,  yaw: 0.0}
+  - {name: transformer_bay_2, x: 4.5,  y: 1.5,  yaw: 1.5708}
+  - {name: transit_corner_a,  x: 4.5,  y: 4.0,  yaw: 3.1416}
+  - {name: busbar_section,    x: 1.0,  y: 4.0,  yaw: -1.5708}
+  - {name: feeder_panel,      x: 0.5,  y: 2.0,  yaw: 0.0}

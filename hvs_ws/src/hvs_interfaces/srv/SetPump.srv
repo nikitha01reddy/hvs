@@ -1,0 +1,5 @@
+bool enable
+uint16 max_duration_ms        # firmware hard-stops the pump after this; 0 uses firmware default
+---
+bool accepted
+string message

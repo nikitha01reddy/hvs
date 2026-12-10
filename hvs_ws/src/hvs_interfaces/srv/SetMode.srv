@@ -1,0 +1,4 @@
+uint8 mode                    # MissionStatus.STATE_* value requested
+---
+bool accepted
+string message

@@ -1,0 +1,7 @@
+string label                  # e.g. equipment/bay identifier
+---
+bool success
+string record_id
+string image_path
+string thermal_path
+string message
